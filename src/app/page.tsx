@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ConsentForm } from "@/components/ConsentForm";
-import { SampleProfileCard } from "@/components/SampleProfileCard";
 
 export const instant = false;
 
@@ -47,22 +46,39 @@ export default async function Home({
           profile will be visible to other signed-in climbers.
         </p>
 
-        <SampleProfileCard />
-
-        <div className="grid gap-4 text-sm sm:grid-cols-2">
-          <div className="rounded-lg bg-zinc-50 p-4">
-            <h3 className="mb-2 font-semibold">Other signed-in climbers can see</h3>
-            <ul className="list-disc space-y-1 pl-5 text-zinc-700">
+        <div className="space-y-4">
+          <div className="rounded-xl border-2 border-green-600 bg-green-50 p-5">
+            <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-green-900">
+              <span aria-hidden>✓</span> What other signed-in climbers CAN see
+            </h3>
+            <ul className="space-y-1.5 text-green-950">
               <li>Your display name and avatar</li>
               <li>Your bio and general home region</li>
               <li>Your grade range and style preferences</li>
               <li>Your wishlist of boulder problems</li>
-              <li>Your send history, only if you choose to share it</li>
+              <li>Your send history (only if you choose to share it)</li>
             </ul>
           </div>
-          <div className="rounded-lg bg-zinc-50 p-4">
-            <h3 className="mb-2 font-semibold">Never shown to others</h3>
-            <ul className="list-disc space-y-1 pl-5 text-zinc-700">
+
+          <div className="rounded-xl border-2 border-amber-500 bg-amber-50 p-5">
+            <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-amber-900">
+              <span aria-hidden>🔒</span> Seen ONLY with your approval
+            </h3>
+            <ul className="space-y-1.5 text-amber-950">
+              <li>Your Instagram handle</li>
+              <li>Your phone number</li>
+            </ul>
+            <p className="mt-3 text-sm font-medium text-amber-900">
+              Shared only with a climber when you both agree to match. Nobody
+              else ever sees them.
+            </p>
+          </div>
+
+          <div className="rounded-xl border-2 border-red-600 bg-red-50 p-5">
+            <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-red-900">
+              <span aria-hidden>✕</span> NEVER shown to anyone
+            </h3>
+            <ul className="space-y-1.5 text-red-950">
               <li>Your Google email or account</li>
               <li>Your exact address or location</li>
               <li>When you were last active</li>
@@ -71,11 +87,6 @@ export default async function Home({
             </ul>
           </div>
         </div>
-
-        <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
-          <strong>Your Instagram handle or phone number</strong> is shared only
-          with climbers you both agree to match with. No one else can see it.
-        </p>
 
         <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-600">
           <li>You can edit or remove anything, or delete your account and all your data, at any time.</li>
