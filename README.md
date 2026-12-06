@@ -132,7 +132,7 @@ All profiles are discoverable. There is **no private mode**. That is a deliberat
 | Backend | Supabase: Postgres, Auth (Google OAuth), Row Level Security |
 | Geo | PostGIS extension in Supabase |
 | Maps | MapLibre GL (open source; avoids Google Maps costs) |
-| Matching | Postgres SQL functions (RPC), results cached per user in `recommendation_cache`: rebuilt hourly by pg_cron (picks up new users) and on page view when a user's list is over 10 minutes old; deleted users cascade out immediately and reads re-check publish/block/request state |
+| Matching | Postgres SQL functions (RPC), results cached per user in `recommendation_cache`: rebuilt every 5 minutes by pg_cron (picks up new users) and on page view when a user's list is over 10 minutes old; deleted users cascade out immediately and reads re-check publish/block/request state |
 | Jobs | Supabase scheduled functions / pg_cron for the problem-catalog sync |
 
 **Security model:** RLS on every table. Users can write only their own rows. Reads of other users' profile data go through views/RPCs that expose only the "visible" fields from section 4, and only for users with a current consent record and a published profile. **Contact info lives in its own table and is readable only by its owner and by users with an `accepted` match request with the owner.** The service-role key is never shipped to the client.

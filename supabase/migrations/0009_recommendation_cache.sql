@@ -5,7 +5,7 @@
 --                                  parametrised by user, internal only
 --   recommendation_cache           each user's computed list (top 50)
 --   recommendation_state           when each user's list was last computed
---   refresh_all_recommendations()  pg_cron, hourly: rebuilds every list, so new
+--   refresh_all_recommendations()  pg_cron, every 5 min: rebuilds every list, so new
 --                                  users appear in others' lists, and drops the
 --                                  lists of users who are no longer eligible
 --   refresh_my_recommendations()   called by the page; rebuilds the caller's own
@@ -286,10 +286,10 @@ grant execute on function public.recommendations() to authenticated;
 
 -- Schedule --------------------------------------------------------------------
 -- pg_cron ships with Supabase (enable it under Database > Extensions if this
--- statement is refused). Hourly, at minute 7.
+-- statement is refused). Every 5 minutes.
 create extension if not exists pg_cron with schema pg_catalog;
 select cron.schedule(
-  'refresh-recommendations', '7 * * * *',
+  'refresh-recommendations', '*/5 * * * *',
   $cron$ select public.refresh_all_recommendations() $cron$);
 
 -- Fill the cache once now so nobody starts with an empty list.
