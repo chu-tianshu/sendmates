@@ -63,18 +63,27 @@ export default async function SendmatesPage() {
             {matches.map((r) => (
               <li key={r.request_id} className="card space-y-2">
                 <Who r={r} />
-                <p className="text-sm text-zinc-700">
-                  {r.instagram_handle || r.phone ? (
-                    [
-                      r.instagram_handle && `Instagram: @${r.instagram_handle.replace(/^@/, "")}`,
-                      r.phone && `Phone: ${r.phone}`,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")
-                  ) : (
-                    <span className="text-zinc-500">No contact info shared yet.</span>
-                  )}
-                </p>
+                {r.instagram_handle || r.phone ? (
+                  <div className="flex flex-wrap gap-2">
+                    {r.instagram_handle && (
+                      <a
+                        href={`https://instagram.com/${r.instagram_handle.replace(/^@/, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-tint"
+                      >
+                        Instagram @{r.instagram_handle.replace(/^@/, "")}
+                      </a>
+                    )}
+                    {r.phone && (
+                      <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`} className="btn-tint">
+                        {r.phone}
+                      </a>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-sm text-zinc-500">No contact info shared yet.</p>
+                )}
               </li>
             ))}
           </ul>
