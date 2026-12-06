@@ -1,6 +1,6 @@
 # Sendmates
 
-> Find outdoor boulderers who want to climb the same boulders you do, then connect and take it offline.
+> Find and connect with like-minded boulderers, share a pad or two and hop on the send train.
 
 **Status:** Planning. All product decisions are locked (section 9); a few small confirmations remain (section 11). This file is the source of truth for what we are building. Update it when a decision changes, before changing code.
 

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Sendmates",
-  description: "Find climbers who want to send the same boulders you do.",
+  description: "Find and connect with like-minded boulderers, share a pad or two and hop on the send train.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
