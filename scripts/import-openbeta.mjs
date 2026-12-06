@@ -8,8 +8,8 @@ const REGIONS = [
   // crag: "region" = the whole region is one crag; "sector" = its top-level
   // sub-areas (e.g. Red Rock canyons) are the crags.
   { name: "Moe's Valley", uuid: "e3677764-cd6a-5c41-b891-96b9d5e41823", drop: 5, crag: "region" },
-  { name: "Red Rock", uuid: "bea6bf11-de53-5046-a5b4-b89217b7e9bc", drop: 4, crag: "sector" },
-  { name: "Leavenworth", uuid: "04e395a7-b62f-5055-b5c3-e0a7b724df28", drop: 4, crag: "sector" },
+  { name: "Red Rock", uuid: "bea6bf11-de53-5046-a5b4-b89217b7e9bc", drop: 4, crag: "region" },
+  { name: "Leavenworth", uuid: "04e395a7-b62f-5055-b5c3-e0a7b724df28", drop: 4, crag: "region" },
 ];
 
 const QUERY = `query($id: ID) { area(uuid: $id) {
