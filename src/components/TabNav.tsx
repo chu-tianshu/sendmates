@@ -6,10 +6,11 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/recommendations", label: "Recommendations" },
   { href: "/sendmates", label: "Sendmates" },
+  { href: "/notifications", label: "Notifications" },
   { href: "/profile", label: "My profile" },
 ];
 
-export function TabNav() {
+export function TabNav({ invites = 0 }: { invites?: number }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Main" className="flex gap-1 border-b border-zinc-200">
@@ -27,6 +28,11 @@ export function TabNav() {
             }`}
           >
             {t.label}
+            {t.href === "/notifications" && invites > 0 && (
+              <span className="ml-1.5 rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-semibold text-white">
+                {invites}
+              </span>
+            )}
           </Link>
         );
       })}

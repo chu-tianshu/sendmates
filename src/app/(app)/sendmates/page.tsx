@@ -1,38 +1,24 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { gradeLabel } from "@/lib/grades";
-import { respondToRequest, withdrawRequest } from "../actions";
+import Link from "next/link";
+import { PersonLine } from "@/components/PersonLine";
+import type { SendmateRow } from "@/lib/sendmates";
+import { withdrawRequest } from "../actions";
 
 export const instant = false;
 
-type Row = {
-  request_id: number;
-  kind: "match" | "incoming" | "outgoing";
-  profile_id: string;
-  display_name: string;
-  home_region: string | null;
-  grade_min: number | null;
-  grade_max: number | null;
-  instagram_handle: string | null;
-  phone: string | null;
-};
-
 const btn = "rounded-lg px-3 py-1.5 text-sm font-medium";
 
+type Row = SendmateRow;
+
 function Who({ r }: { r: Row }) {
-  const sub = [
-    r.home_region,
-    r.grade_min != null && r.grade_max != null
-      ? `${gradeLabel(Number(r.grade_min))}–${gradeLabel(Number(r.grade_max))}`
-      : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
   return (
-    <div>
-      <p className="font-semibold">{r.display_name}</p>
-      {sub && <p className="text-sm text-zinc-500">{sub}</p>}
-    </div>
+    <PersonLine
+      name={r.display_name}
+      region={r.home_region}
+      gradeMin={r.grade_min}
+      gradeMax={r.grade_max}
+    />
   );
 }
 
@@ -60,30 +46,12 @@ export default async function SendmatesPage() {
       )}
 
       {incoming.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="font-semibold">Requests for you</h2>
-          <ul className="space-y-3">
-            {incoming.map((r) => (
-              <li key={r.request_id} className="flex items-center justify-between gap-4 rounded-xl border border-zinc-200 p-4">
-                <Who r={r} />
-                <div className="flex gap-2">
-                  <form action={respondToRequest}>
-                    <input type="hidden" name="request_id" value={r.request_id} />
-                    <input type="hidden" name="decision" value="accept" />
-                    <button className={`${btn} bg-zinc-900 text-white`}>Accept</button>
-                  </form>
-                  <form action={respondToRequest}>
-                    <input type="hidden" name="request_id" value={r.request_id} />
-                    <input type="hidden" name="decision" value="reject" />
-                    <button className={`${btn} border border-zinc-300 hover:bg-zinc-100`}>
-                      Reject
-                    </button>
-                  </form>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          You have {incoming.length} invite{incoming.length > 1 ? "s" : ""} waiting.{" "}
+          <Link href="/notifications" className="font-medium underline">
+            Review in Notifications
+          </Link>
+        </p>
       )}
 
       <section className="space-y-3">

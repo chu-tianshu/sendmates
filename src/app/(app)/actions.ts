@@ -57,7 +57,8 @@ export async function respondToRequest(formData: FormData) {
       responded_at: new Date().toISOString(),
     })
     .eq("id", id);
-  revalidatePath("/sendmates");
+  // Layout too: the Notifications tab badge lives there.
+  revalidatePath("/", "layout");
 }
 
 export async function withdrawRequest(formData: FormData) {
