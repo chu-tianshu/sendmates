@@ -77,7 +77,7 @@ All profiles are discoverable. There is **no private mode**. That is a deliberat
 - Users must confirm they are **18 or older** on the consent screen; if not, they cannot sign in.
 - Nothing is public until the user has actively agreed (unchecked checkbox + button; no pre-ticked boxes, no consent-by-signup).
 - The consent screen lists *exactly* what other users will see, using a **sample profile card** (the user has no profile yet). After sign-in and profile setup, a final **Review & publish** step shows their real card; the profile is not discoverable until they press publish.
-- Because the user is not authenticated yet, acceptance is held in a signed, short-lived cookie, then written to the append-only `consents` table (version, timestamp) by the server in the auth callback on first sign-in. If the cookie is missing or the version is stale, the user is sent back to the consent screen and no profile is created.
+- Because the user is not authenticated yet, acceptance is held in a short-lived httpOnly cookie (self-attested, so no signature is needed), then written to the append-only `consents` table (version, timestamp) by the server in the auth callback on first sign-in. If the cookie is missing or the version is stale, the user is sent back to the consent screen and no profile is created.
 - The consent screen states plainly that **Instagram handle / phone number is shared only with climbers you mutually match with**, and never shown otherwise.
 - Send history is **optional** and has its own plain-language notice and toggle (off by default). Declining it never blocks any other feature.
 - Consent is versioned. If we change what is shared, existing users must re-consent before the change applies to them.
