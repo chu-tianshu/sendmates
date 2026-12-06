@@ -63,6 +63,10 @@ export default async function RecommendationsPage({
   } = await supabase.auth.getUser();
   if (!user) redirect("/");
 
+  // Rebuild my cached list if it is missing or older than 10 minutes (the
+  // hourly job refreshes everyone else's). A failure just serves the old list.
+  await supabase.rpc("refresh_my_recommendations");
+
   const [{ error }, profile, recs] = await Promise.all([
     searchParams,
     supabase
