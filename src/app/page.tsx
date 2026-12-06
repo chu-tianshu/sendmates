@@ -27,7 +27,7 @@ export default async function Home({
       <header className="space-y-2">
         <h1 className="text-4xl font-semibold tracking-tight">Sendmates</h1>
         <p className="text-lg text-zinc-600">
-          Find and connect with like-minded boulderers, share a pad or two and hop on the send train.
+          Find and connect with like-minded boulderers, share pads, spray beta, and hop on the send train.
         </p>
       </header>
 

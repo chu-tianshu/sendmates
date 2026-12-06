@@ -1,6 +1,6 @@
 # Sendmates
 
-> Find and connect with like-minded boulderers, share a pad or two and hop on the send train.
+> Find and connect with like-minded boulderers, share pads, spray beta, and hop on the send train.
 
 **Status:** Planning. All product decisions are locked (section 9); a few small confirmations remain (section 11). This file is the source of truth for what we are building. Update it when a decision changes, before changing code.
 
