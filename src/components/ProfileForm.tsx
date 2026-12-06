@@ -4,16 +4,20 @@ import { useActionState } from "react";
 import { saveProfile } from "@/app/profile/actions";
 import type { ProblemOption } from "@/app/profile/actions";
 import { GRADES } from "@/lib/grades";
+import { CragPicker } from "./CragPicker";
 import { ProblemPicker } from "./ProblemPicker";
 
 type Props = {
   styles: { id: number; label: string }[];
+  crags: { id: number; region: string; name: string }[];
   initial: {
     displayName: string;
     styleIds: number[];
     gradeMin: number | null;
     gradeMax: number | null;
-    shareHistory: boolean;
+    cragIds: number[];
+    heightCm: number | null;
+    wingspanCm: number | null;
     wishlist: ProblemOption[];
     sends: ProblemOption[];
   };
@@ -21,7 +25,7 @@ type Props = {
 
 const input = "w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm";
 
-export function ProfileForm({ styles, initial }: Props) {
+export function ProfileForm({ styles, crags, initial }: Props) {
   const [state, action, pending] = useActionState(saveProfile, null);
 
   return (
@@ -38,15 +42,11 @@ export function ProfileForm({ styles, initial }: Props) {
           defaultValue={initial.displayName}
           className={input}
         />
-        <p className="text-xs text-zinc-500">
-          Other signed-in climbers will see this. It doesn&apos;t have to be
-          your real name.
-        </p>
       </section>
 
       <section className="space-y-2">
         <h2 className="font-semibold">
-          Styles <span className="font-normal text-zinc-500">(optional)</span>
+          Styles
         </h2>
         <div className="flex flex-wrap gap-2">
           {styles.map((s) => (
@@ -67,9 +67,40 @@ export function ProfileForm({ styles, initial }: Props) {
       </section>
 
       <section className="space-y-2">
+        <h2 className="font-semibold">Height and wingspan</h2>
+        <div className="flex items-center gap-3">
+          <input
+            type="number"
+            name="height_cm"
+            min={100}
+            max={250}
+            placeholder="Height (cm)"
+            aria-label="Height in centimetres"
+            defaultValue={initial.heightCm ?? ""}
+            className={input}
+          />
+          <input
+            type="number"
+            name="wingspan_cm"
+            min={100}
+            max={260}
+            placeholder="Wingspan (cm)"
+            aria-label="Wingspan in centimetres"
+            defaultValue={initial.wingspanCm ?? ""}
+            className={input}
+          />
+        </div>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">Favorite crags</h2>
+        <CragPicker crags={crags} initial={initial.cragIds} />
+      </section>
+
+      <section className="space-y-2">
         <h2 className="font-semibold">
           Project grade range{" "}
-          <span className="font-normal text-zinc-500">(optional)</span>
+         
         </h2>
         <div className="flex items-center gap-3">
           <select
@@ -96,42 +127,20 @@ export function ProfileForm({ styles, initial }: Props) {
             ))}
           </select>
         </div>
-        <p className="text-xs text-zinc-500">The grades you&apos;re trying to send right now.</p>
       </section>
 
       <section className="space-y-2">
         <h2 className="font-semibold">
-          Wishlist <span className="font-normal text-zinc-500">(optional)</span>
+          Wishlist
         </h2>
-        <p className="text-xs text-zinc-500">
-          Boulder problems you want to send. This is how we find climbers with
-          the same goals.
-        </p>
         <ProblemPicker name="wishlist" label="your wishlist" initial={initial.wishlist} />
       </section>
 
       <section className="space-y-2">
         <h2 className="font-semibold">
-          Send history <span className="font-normal text-zinc-500">(optional)</span>
+          Notable sends
         </h2>
-        <p className="text-xs text-zinc-500">
-          A few problems you&apos;ve already sent. A problem can&apos;t be on
-          both lists; send history wins.
-        </p>
-        <ProblemPicker name="send" label="your send history" initial={initial.sends} />
-        <label className="flex items-start gap-3 rounded-lg border border-zinc-200 p-3 text-sm">
-          <input
-            type="checkbox"
-            name="share_history"
-            defaultChecked={initial.shareHistory}
-            className="mt-1 h-4 w-4"
-          />
-          <span>
-            Show my send history on my profile and use it for matching. Off by
-            default; if you leave this off, your sends stay private and
-            nothing else changes.
-          </span>
-        </label>
+        <ProblemPicker name="send" label="your notable sends" initial={initial.sends} />
       </section>
 
       {state?.error && (

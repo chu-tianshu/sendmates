@@ -8,7 +8,7 @@
 
 ## 1. What we're building
 
-Sendmates matches outdoor boulderers with like-minded climbers based on their **wishlists** of boulder problems (and, optionally, their **send history**), then lets them **connect through a mutual opt-in**. A user signs in with Google, builds a climber profile, adds boulders they want to send, gets a ranked list of similar climbers, and requests a match. If the other climber accepts, both see each other's Instagram handle or phone number.
+Sendmates matches outdoor boulderers with like-minded climbers based on their **wishlists** of boulder problems (and their **notable sends**), then lets them **connect through a mutual opt-in**. A user signs in with Google, builds a climber profile, adds boulders they want to send, gets a ranked list of similar climbers, and requests a match. If the other climber accepts, both see each other's Instagram handle or phone number.
 
 **The goal is that climbers actually climb together.** Sendmates does the finding and the introduction. **Scheduling and session planning happen offline**, between the climbers, using the contact info exchanged after a mutual match. We deliberately do not build scheduling, chat, or calendars.
 
@@ -19,7 +19,7 @@ The question we answer: *"Who else wants to climb what I want to climb, at rough
 ### Non-goals (for v1)
 - **No scheduling, trips, availability, or session management.** That happens offline.
 - **No chat or messaging.** Contact is exchanged via Instagram/phone after a mutual match.
-- Not a logbook or ticklist replacement (we are not Mountain Project or 27crags). Send history is optional and exists only to improve matching.
+- Not a logbook or ticklist replacement (we are not Mountain Project or 27crags). Notable sends exist to improve matching.
 - Not a route/gym/sport/trad product. Outdoor bouldering only.
 - No email notifications (in-app only for now).
 - No native mobile app. Mobile-first responsive web.
@@ -47,20 +47,20 @@ Data is imported into our own Postgres tables (a read-only `problems` catalog), 
 
 ## 3. What "like-minded" means
 
-Two climbers are similar when their wishlists (and optional send histories) overlap on five axes. Each produces a 0-1 sub-score; the final score is a weighted sum.
+Two climbers are similar when their wishlists (and notable sends) overlap on five axes. Each produces a 0-1 sub-score; the final score is a weighted sum.
 
 1. **Shared problems.** Same MP problem on both wishlists. Strongest signal.
 2. **Spatial proximity.** Their wishlist problems are physically near each other (same boulder, same sector, same area), even if not identical. Computed with PostGIS distance between problem sets, e.g. for each of A's problems, distance to B's nearest problem, with a decay curve (same boulder ~1.0, within 100 m ~0.9, within 1 km ~0.6, within 25 km ~0.2, beyond ~0).
 3. **Grade range.** Overlap of each climber's wishlist grade distribution (interval overlap or histogram intersection on the V-scale float).
 4. **Style.** Overlap of the user's style preferences, chosen from a **predefined list** (slab, overhang, roof, crack, compression, dyno, highball, technical, powerful, etc.). Style is set **at the user level only**. No per-boulder style tags and no inference from MP descriptions.
-5. **Send history (optional).** Computed only when both climbers have shared history. Overlap of problems both have sent, similarity of sent-grade distribution (actual level vs. stated range), and overlap of areas climbed. Also surfaces "problems you've sent that they want" and vice versa, a natural reason to climb together (beta swap, spotting).
+5. **Notable sends.** Computed only when both climbers have logged sends. Overlap of problems both have sent, similarity of sent-grade distribution (actual level vs. stated range), and overlap of areas climbed. Also surfaces "problems you've sent that they want" and vice versa, a natural reason to climb together (beta swap, spotting).
 
 ```
 score = w1*shared + w2*proximity + w3*grade + w4*style + w5*history
 starting weights: 0.32 / 0.24 / 0.18 / 0.10 / 0.16
 ```
 
-If either user has no shared send history, w5 is redistributed proportionally across the other weights (no penalty for not logging). Weights live in config, not hardcoded, so we can tune them.
+If either user has no logged sends, w5 is redistributed proportionally across the other weights (no penalty for not logging). Weights live in config, not hardcoded, so we can tune them.
 
 Every recommendation shows **why** it matched ("4 shared problems at Red Rock, both V4-V7, both like roofs"), because explainability builds trust and helps the user decide whether to send a match request.
 
@@ -79,12 +79,12 @@ All profiles are discoverable. There is **no private mode**. That is a deliberat
 - The consent screen lists *exactly* what other users will see, in three clearly separated, color-coded boxes: what others **can** see (green), what is seen **only with your approval** (amber, contact info), and what is **never** shown (red). There is no sample profile card. After sign-in and profile setup, a final **Review & publish** step shows their real card; the profile is not discoverable until they press publish.
 - Because the user is not authenticated yet, acceptance is held in a short-lived httpOnly cookie (self-attested, so no signature is needed), then written to the append-only `consents` table (version, timestamp) by the server in the auth callback on first sign-in. If the cookie is missing or the version is stale, the user is sent back to the consent screen and no profile is created.
 - The consent screen states plainly that **Instagram handle / phone number is shared only with climbers you mutually match with**, and never shown otherwise.
-- Send history is **optional** and has its own plain-language notice and toggle (off by default). Declining it never blocks any other feature.
+- Notable sends are treated like every other profile field: it is visible on the profile card and used for matching, with no separate toggle. It is listed on the consent screen, and a user who adds no sends is simply matched on the other axes.
 - Consent is versioned. If we change what is shared, existing users must re-consent before the change applies to them.
-- Withdrawing is easy: **Delete my account** in settings removes profile, wishlist, send history, contact info, and metadata, and removes them from other users' recommendations immediately. (Hard delete, not soft.)
+- Withdrawing is easy: **Delete my account** in settings removes profile, wishlist, notable sends, contact info, and metadata, and removes them from other users' recommendations immediately. (Hard delete, not soft.)
 - Users can edit or remove individual wishlist items, sends, and fields at any time.
 
-**Visible to other signed-in users (on the profile card):** display name, avatar (opt-in, defaults to initials), bio, home region (coarse, e.g. "Las Vegas, NV"), grade range, style preferences, wishlist problems, and send history (only if the user turned that on).
+**Visible to other signed-in users (on the profile card):** display name, avatar (opt-in, defaults to initials), bio, home region (coarse, e.g. "Las Vegas, NV"), grade range, height and wingspan, style preferences, favorite crags, wishlist problems, and notable sends.
 
 **Visible only to mutually matched climbers:** Instagram handle and/or phone number.
 
@@ -100,10 +100,10 @@ All profiles are discoverable. There is **no private mode**. That is a deliberat
 
 1. **Consent screen (landing page)**, before login. Includes the 18+ confirmation (section 4).
 2. **Sign in** with Google (Supabase Auth). The server records the consent on first sign-in.
-3. **Create profile:** display name, bio, home region, typical grade range, style preferences (predefined list), and **contact info: Instagram handle and/or phone number (at least one required)**. Contact info is private until a mutual match.
-4. **Pick some sends (optional, skippable):** during onboarding, search and pick a few problems you've already sent, with a toggle to use them for matching and show them on your profile.
-5. **Build wishlist:** search MP problems by name/area, filter by grade, add to wishlist. Optional per-item note. **Ticking "sent" on a wishlist item automatically adds it to send history** (and removes it from the wishlist).
-6. **Manage send history later:** add or remove sends manually at any time.
+3. **Create profile:** display name, bio, home region, typical grade range, height and wingspan, style preferences (predefined list, incl. hold types and moves), favorite crags (dropdown), and **contact info: Instagram handle and/or phone number (at least one required)**. Contact info is private until a mutual match.
+4. **Pick some sends:** during onboarding, search and pick a few problems you've already sent. They show on your profile and are used for matching.
+5. **Build wishlist:** search MP problems by name/area, filter by grade, add to wishlist. Optional per-item note. **Ticking "sent" on a wishlist item automatically adds it to notable sends** (and removes it from the wishlist).
+6. **Manage notable sends later:** add or remove sends manually at any time.
 7. **Review & publish:** preview your real profile card, then publish. Not discoverable before this.
 8. **Recommendations feed:** ranked similar climbers with score, "why you matched", and overlapping problems on a map. Each card has a **Match** button.
 9. **Match request:** pressing **Match** sends a request. The recipient sees it in their inbox and can:
@@ -139,15 +139,17 @@ All profiles are discoverable. There is **no private mode**. That is a deliberat
 
 ## 7. Data model (draft)
 
-- `profiles` - id (= auth user id), display_name, bio, avatar_url, home_region, home_point (coarse), grade_min (numeric), grade_max (numeric), share_history (bool, default false), published_at, created_at
+- `profiles` - id (= auth user id), display_name, bio, avatar_url, home_region, home_point (coarse), grade_min (numeric), grade_max (numeric), height_cm, wingspan_cm, published_at, created_at
 - `contacts` - user_id, instagram_handle (nullable), phone (nullable); at least one non-null. Access restricted as described in section 6.
 - `consents` - id, user_id, consent_version, accepted_at (append-only)
 - `styles` - id, slug, label (predefined list, admin-managed)
 - `profile_styles` - profile_id, style_id (user-level only)
+- `crags` - id, region, name (pick-list, seeded from the launch regions' sectors)
+- `profile_crags` - profile_id, crag_id (favorite crags)
 - `areas` - id, mp_id, name, parent_id, path, geom
 - `problems` - id, mp_id, mp_url, name, grade_label, grade_value (numeric, e.g. 4.5 for V4+), area_id, geom (point), source, synced_at
 - `wishlist_items` - id, user_id, problem_id, note, added_at
-- `send_history` - id, user_id, problem_id, sent_at (nullable), source (onboarding / wishlist_tick / manual). Readable by others only when `profiles.share_history` is true.
+- `send_history` - id, user_id, problem_id, sent_at (nullable), source (onboarding / wishlist_tick / manual). Readable by other users like the rest of a published profile.
 - `match_requests` - id, requester_id, recipient_id, status (pending / accepted / rejected / withdrawn), created_at, responded_at. Unique per ordered pair.
 - `notifications` - id, user_id, type (request_received / request_accepted), ref_id, read_at, created_at
 - `blocks` - blocker_id, blocked_id
@@ -162,7 +164,7 @@ All profiles are discoverable. There is **no private mode**. That is a deliberat
 2. **Consent + login:** pre-login consent screen with 18+ gate, Google login, consent recording and versioning.
 3. **Catalog:** import MP-derived problems/areas for the three launch regions (section 10), search UI.
 4. **Profile:** profile CRUD, contact info, Review & publish, delete account.
-5. **Wishlist + send history:** add/remove/search, onboarding send picks, tick-to-send, manual adds, map view.
+5. **Wishlist + notable sends:** add/remove/search, onboarding send picks, tick-to-send, manual adds, map view.
 6. **Matching v1:** scoring functions (including history), recommendations feed, "why matched".
 7. **Match requests:** request / accept / reject / ignore, contact reveal on mutual accept, in-app notifications, request caps.
 8. **Safety + polish:** block/report, safety guide, empty states, mobile pass.
@@ -184,7 +186,7 @@ All profiles are discoverable. There is **no private mode**. That is a deliberat
 | Q8 | Name / domain | "Sendmates" on the default `*.vercel.app` domain. |
 | Q9 | Monetization | None. Free. Stay within Supabase and Vercel free tiers. |
 | Q10 | Product goal | Climbers find each other and connect. **No scheduling in the app**; session planning happens offline. Proxy metric: mutual matches. |
-| Q11 | Send history | Optional. A few picked at onboarding, auto-added when ticking "sent" on a wishlist item, manual adds later. Used in matching when shared. Not a full logbook. |
+| Q11 | Notable sends | Not special: shown on the profile and used in matching like any other field, with no toggle. A few picked at onboarding, auto-added when ticking "sent" on a wishlist item, manual adds later. Not a full logbook. |
 | Q12 | Consent order | Consent screen comes before the login page; login disabled until consent given. |
 | Q13 | Match flow | Recommend, user presses Match, recipient chooses Accept / Reject / Ignore. Contact revealed only on accept. |
 | Q14 | Notifications | In-app only for now. No email provider. |

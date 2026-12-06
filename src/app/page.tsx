@@ -53,9 +53,10 @@ export default async function Home({
             <ul className="space-y-1.5 text-green-950">
               <li>Your display name and avatar</li>
               <li>Your bio and general home region</li>
-              <li>Your grade range and style preferences</li>
+              <li>Your grade range, style preferences and favorite crags</li>
               <li>Your wishlist of boulder problems</li>
-              <li>Your send history (only if you choose to share it)</li>
+              <li>Your height and wingspan</li>
+              <li>Your notable sends</li>
             </ul>
           </div>
 

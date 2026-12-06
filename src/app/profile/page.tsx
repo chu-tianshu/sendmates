@@ -18,15 +18,17 @@ export default async function ProfilePage({
   } = await supabase.auth.getUser();
   if (!user) redirect("/");
 
-  const [{ saved }, styles, profile, picked, wished, sent] = await Promise.all([
+  const [{ saved }, styles, crags, profile, picked, pickedCrags, wished, sent] = await Promise.all([
     searchParams,
     supabase.from("styles").select("id, label").order("id"),
+    supabase.from("crags").select("id, region, name").order("region").order("name"),
     supabase
       .from("profiles")
-      .select("display_name, grade_min, grade_max, share_history")
+      .select("display_name, grade_min, grade_max, height_cm, wingspan_cm")
       .eq("id", user.id)
       .maybeSingle(),
     supabase.from("profile_styles").select("style_id").eq("profile_id", user.id),
+    supabase.from("profile_crags").select("crag_id").eq("profile_id", user.id),
     supabase
       .from("wishlist_items")
       .select(`problems(${problemCols})`)
@@ -51,7 +53,6 @@ export default async function ProfilePage({
           {p ? "Your profile" : "Create your profile"}
         </h1>
         <p className="text-zinc-600">
-          Only a display name is required. Add the rest now or come back later.
           Your profile isn&apos;t discoverable until you review and publish it.
         </p>
       </header>
@@ -64,12 +65,15 @@ export default async function ProfilePage({
 
       <ProfileForm
         styles={styles.data ?? []}
+        crags={crags.data ?? []}
         initial={{
           displayName: p?.display_name ?? "",
           styleIds: (picked.data ?? []).map((r) => r.style_id),
           gradeMin: p?.grade_min != null ? Number(p.grade_min) : null,
           gradeMax: p?.grade_max != null ? Number(p.grade_max) : null,
-          shareHistory: p?.share_history ?? false,
+          heightCm: p?.height_cm ?? null,
+          wingspanCm: p?.wingspan_cm ?? null,
+          cragIds: (pickedCrags.data ?? []).map((r) => r.crag_id),
           wishlist: problems(wished.data),
           sends: problems(sent.data),
         }}

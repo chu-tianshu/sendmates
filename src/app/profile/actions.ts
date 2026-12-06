@@ -68,24 +68,37 @@ export async function saveProfile(
   if (gradeMin !== null && gradeMax !== null && gradeMin > gradeMax)
     return { error: "Your minimum grade can't be higher than your maximum." };
 
+  const parseCm = (key: string, min: number, max: number) => {
+    const raw = String(formData.get(key) ?? "").trim();
+    if (raw === "") return null;
+    const n = Number(raw);
+    return Number.isInteger(n) && n >= min && n <= max ? n : NaN;
+  };
+  const heightCm = parseCm("height_cm", 100, 250);
+  const wingspanCm = parseCm("wingspan_cm", 100, 260);
+  if (Number.isNaN(heightCm) || Number.isNaN(wingspanCm))
+    return { error: "Enter height and wingspan in centimetres (whole numbers)." };
+
   const styleIds = ids(formData, "style");
+  const cragIds = ids(formData, "crag");
   const sent = ids(formData, "send");
-  // Ticking a wishlist item as sent moves it to send history.
+  // Ticking a wishlist item as sent moves it to notable sends.
   const wishlist = ids(formData, "wishlist").filter((id) => !sent.includes(id));
-  const shareHistory = formData.get("share_history") === "on";
 
   const { error: profileError } = await supabase.from("profiles").upsert({
     id: user.id,
     display_name: displayName,
     grade_min: gradeMin,
     grade_max: gradeMax,
-    share_history: shareHistory,
+    height_cm: heightCm,
+    wingspan_cm: wingspanCm,
   });
   if (profileError) return { error: "Couldn't save your profile. Please try again." };
 
   // Replace the child rows. RLS limits every statement to the user's own rows.
   const failed = await Promise.all([
     supabase.from("profile_styles").delete().eq("profile_id", user.id),
+    supabase.from("profile_crags").delete().eq("profile_id", user.id),
     supabase.from("wishlist_items").delete().eq("user_id", user.id),
     supabase.from("send_history").delete().eq("user_id", user.id),
   ]).then((rs) => rs.some((r) => r.error));
@@ -97,6 +110,12 @@ export async function saveProfile(
       supabase
         .from("profile_styles")
         .insert(styleIds.map((style_id) => ({ profile_id: user.id, style_id }))),
+    );
+  if (cragIds.length)
+    inserts.push(
+      supabase
+        .from("profile_crags")
+        .insert(cragIds.map((crag_id) => ({ profile_id: user.id, crag_id }))),
     );
   if (wishlist.length)
     inserts.push(
