@@ -73,13 +73,3 @@ export async function withdrawRequest(formData: FormData) {
   revalidatePath("/sendmates");
   revalidatePath("/recommendations");
 }
-
-export async function setPublished(formData: FormData) {
-  const { supabase, user } = await currentUser();
-  const publish = formData.get("publish") === "1";
-  await supabase
-    .from("profiles")
-    .update({ published_at: publish ? new Date().toISOString() : null })
-    .eq("id", user.id);
-  revalidatePath("/profile");
-}

@@ -24,6 +24,7 @@ type Rec = {
   shared_crags: string[];
   style_similarity: number;
   grade_overlap: number;
+  requested: boolean;
 };
 
 const errors: Record<string, string> = {
@@ -137,12 +138,16 @@ export default async function RecommendationsPage({
                     .join(" · ")}
                 </p>
               </div>
-              <form action={requestMatch}>
-                <input type="hidden" name="recipient_id" value={r.profile_id} />
-                <button className="btn-primary">
-                  Match
-                </button>
-              </form>
+              {r.requested ? (
+                <span className="btn-secondary pointer-events-none !text-zinc-500" aria-disabled>
+                  Requested
+                </span>
+              ) : (
+                <form action={requestMatch}>
+                  <input type="hidden" name="recipient_id" value={r.profile_id} />
+                  <button className="btn-primary">Match</button>
+                </form>
+              )}
             </div>
 
             <p className="rounded-xl bg-zinc-50 px-3 py-2.5 text-sm leading-relaxed text-zinc-700">

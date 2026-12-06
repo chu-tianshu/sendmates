@@ -157,5 +157,13 @@ export async function saveProfile(
   if (results.some((r) => r.error))
     return { error: "Some of your picks couldn't be saved. Please try again." };
 
-  redirect("/profile?saved=1");
+  // Saving publishes the profile (no-op if already published).
+  const { error: publishError } = await supabase
+    .from("profiles")
+    .update({ published_at: new Date().toISOString() })
+    .eq("id", user.id)
+    .is("published_at", null);
+  if (publishError) return { error: "Couldn't publish your profile. Please try again." };
+
+  redirect("/recommendations");
 }
