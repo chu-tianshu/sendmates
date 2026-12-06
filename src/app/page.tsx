@@ -18,7 +18,7 @@ export default async function Home({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user) redirect("/welcome");
+  if (user) redirect("/profile");
 
   const { error } = await searchParams;
 

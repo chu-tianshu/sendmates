@@ -1,0 +1,122 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { GRADES } from "@/lib/grades";
+
+export type ProblemOption = {
+  id: number;
+  name: string;
+  grade_label: string;
+  area_name: string | null;
+};
+
+export async function searchProblems(query: string): Promise<ProblemOption[]> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return [];
+
+  const q = query.trim().slice(0, 60).replace(/[\\%_,()]/g, " ").trim();
+  if (q.length < 2) return [];
+
+  const { data } = await supabase
+    .from("problems")
+    .select("id, name, grade_label, area_name")
+    .ilike("name", `%${q}%`)
+    .order("name")
+    .limit(10);
+  return data ?? [];
+}
+
+export type SaveState = { error?: string } | null;
+
+function ids(formData: FormData, key: string): number[] {
+  const out = formData
+    .getAll(key)
+    .map((v) => Number(v))
+    .filter((n) => Number.isInteger(n) && n > 0);
+  return [...new Set(out)];
+}
+
+export async function saveProfile(
+  _prev: SaveState,
+  formData: FormData,
+): Promise<SaveState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/");
+
+  const displayName = String(formData.get("display_name") ?? "").trim();
+  if (!displayName) return { error: "Please choose a display name." };
+  if (displayName.length > 40)
+    return { error: "Display name must be 40 characters or fewer." };
+
+  const parseGrade = (key: string) => {
+    const raw = String(formData.get(key) ?? "");
+    if (raw === "") return null;
+    const n = Number(raw);
+    return GRADES.some((g) => g.value === n) ? n : NaN;
+  };
+  const gradeMin = parseGrade("grade_min");
+  const gradeMax = parseGrade("grade_max");
+  if (Number.isNaN(gradeMin) || Number.isNaN(gradeMax))
+    return { error: "Pick grades from the list." };
+  if (gradeMin !== null && gradeMax !== null && gradeMin > gradeMax)
+    return { error: "Your minimum grade can't be higher than your maximum." };
+
+  const styleIds = ids(formData, "style");
+  const sent = ids(formData, "send");
+  // Ticking a wishlist item as sent moves it to send history.
+  const wishlist = ids(formData, "wishlist").filter((id) => !sent.includes(id));
+  const shareHistory = formData.get("share_history") === "on";
+
+  const { error: profileError } = await supabase.from("profiles").upsert({
+    id: user.id,
+    display_name: displayName,
+    grade_min: gradeMin,
+    grade_max: gradeMax,
+    share_history: shareHistory,
+  });
+  if (profileError) return { error: "Couldn't save your profile. Please try again." };
+
+  // Replace the child rows. RLS limits every statement to the user's own rows.
+  const failed = await Promise.all([
+    supabase.from("profile_styles").delete().eq("profile_id", user.id),
+    supabase.from("wishlist_items").delete().eq("user_id", user.id),
+    supabase.from("send_history").delete().eq("user_id", user.id),
+  ]).then((rs) => rs.some((r) => r.error));
+  if (failed) return { error: "Couldn't save your profile. Please try again." };
+
+  const inserts = [];
+  if (styleIds.length)
+    inserts.push(
+      supabase
+        .from("profile_styles")
+        .insert(styleIds.map((style_id) => ({ profile_id: user.id, style_id }))),
+    );
+  if (wishlist.length)
+    inserts.push(
+      supabase
+        .from("wishlist_items")
+        .insert(wishlist.map((problem_id) => ({ user_id: user.id, problem_id }))),
+    );
+  if (sent.length)
+    inserts.push(
+      supabase.from("send_history").insert(
+        sent.map((problem_id) => ({
+          user_id: user.id,
+          problem_id,
+          source: "onboarding",
+        })),
+      ),
+    );
+  const results = await Promise.all(inserts);
+  if (results.some((r) => r.error))
+    return { error: "Some of your picks couldn't be saved. Please try again." };
+
+  redirect("/profile?saved=1");
+}

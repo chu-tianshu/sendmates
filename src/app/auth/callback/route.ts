@@ -45,5 +45,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(`${origin}/welcome`);
+  return NextResponse.redirect(`${origin}/profile`);
 }
