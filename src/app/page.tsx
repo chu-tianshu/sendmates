@@ -23,16 +23,16 @@ export default async function Home({
   const { error } = await searchParams;
 
   return (
-    <main className="mx-auto max-w-2xl space-y-8 px-6 py-12">
+    <main className="page-in mx-auto max-w-2xl space-y-8 px-5 py-12">
       <header className="space-y-2">
-        <h1 className="text-4xl font-semibold tracking-tight">Sendmates</h1>
+        <h1 className="text-4xl font-bold tracking-tight">Sendmates</h1>
         <p className="text-lg text-zinc-600">
           Find and connect with like-minded boulderers, share pads, spray beta, and hop on the send train.
         </p>
       </header>
 
       {error && errors[error] && (
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="alert-error">
           {errors[error]}
         </p>
       )}
@@ -46,7 +46,7 @@ export default async function Home({
         </p>
 
         <div className="space-y-4">
-          <div className="rounded-xl border-2 border-green-600 bg-green-50 p-5">
+          <div className="rounded-2xl bg-green-50 p-5 ring-1 ring-inset ring-green-300">
             <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-green-900">
               <span aria-hidden>✓</span> What other signed-in climbers CAN see
             </h3>
@@ -60,7 +60,7 @@ export default async function Home({
             </ul>
           </div>
 
-          <div className="rounded-xl border-2 border-amber-500 bg-amber-50 p-5">
+          <div className="rounded-2xl bg-amber-50 p-5 ring-1 ring-inset ring-amber-300">
             <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-amber-900">
               <span aria-hidden>🔒</span> Seen ONLY with your approval
             </h3>
@@ -74,7 +74,7 @@ export default async function Home({
             </p>
           </div>
 
-          <div className="rounded-xl border-2 border-red-600 bg-red-50 p-5">
+          <div className="rounded-2xl bg-red-50 p-5 ring-1 ring-inset ring-red-300">
             <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-red-900">
               <span aria-hidden>✕</span> NEVER shown to anyone
             </h3>

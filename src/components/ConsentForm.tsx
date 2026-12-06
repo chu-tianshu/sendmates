@@ -16,7 +16,7 @@ export function ConsentForm() {
           name="age"
           checked={age}
           onChange={(e) => setAge(e.target.checked)}
-          className="mt-1 h-4 w-4"
+          className="mt-0.5 h-5 w-5 accent-[var(--accent)]"
         />
         <span>I am 18 years old or older.</span>
       </label>
@@ -26,7 +26,7 @@ export function ConsentForm() {
           name="consent"
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
-          className="mt-1 h-4 w-4"
+          className="mt-0.5 h-5 w-5 accent-[var(--accent)]"
         />
         <span>
           I understand and agree that my profile will be discoverable by other
@@ -37,7 +37,7 @@ export function ConsentForm() {
       <button
         type="submit"
         disabled={!ready}
-        className="w-full rounded-lg bg-zinc-900 px-4 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
+        className="btn-primary btn-block"
       >
         Continue with Google
       </button>

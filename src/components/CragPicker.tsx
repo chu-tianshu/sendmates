@@ -39,7 +39,7 @@ export function CragPicker({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-        className="flex w-full items-center justify-between rounded-lg border border-zinc-300 px-3 py-2 text-left text-sm"
+        className="flex w-full items-center justify-between field text-left"
       >
         <span className="text-zinc-600">
           {selected.length ? `${selected.length} selected` : "Choose crags"}
@@ -51,7 +51,7 @@ export function CragPicker({
         <div
           role="listbox"
           aria-multiselectable="true"
-          className="absolute z-10 max-h-72 w-full overflow-auto rounded-lg border border-zinc-300 bg-white shadow-lg"
+          className="absolute z-10 max-h-72 w-full overflow-auto rounded-2xl bg-white shadow-xl ring-1 ring-black/5"
         >
           {regions.map((region) => (
             <div key={region}>

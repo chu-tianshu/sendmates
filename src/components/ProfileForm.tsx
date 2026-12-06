@@ -25,15 +25,15 @@ type Props = {
   };
 };
 
-const input = "w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm";
+const input = "field";
 
 export function ProfileForm({ styles, crags, initial }: Props) {
   const [state, action, pending] = useActionState(saveProfile, null);
 
   return (
-    <form action={action} className="space-y-8">
+    <form action={action} className="space-y-6">
       <section className="space-y-2">
-        <label htmlFor="display_name" className="block font-semibold">
+        <label htmlFor="display_name" className="section-title block">
           Display name <span className="text-red-600">*</span>
         </label>
         <input
@@ -47,7 +47,7 @@ export function ProfileForm({ styles, crags, initial }: Props) {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold">
+        <h2 className="section-title">
           Styles
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -60,7 +60,7 @@ export function ProfileForm({ styles, crags, initial }: Props) {
                 defaultChecked={initial.styleIds.includes(s.id)}
                 className="peer sr-only"
               />
-              <span className="inline-block rounded-full border border-zinc-300 px-3 py-1 text-sm peer-checked:border-zinc-900 peer-checked:bg-zinc-900 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-zinc-400">
+              <span className="inline-block rounded-full bg-white px-3.5 py-1.5 text-sm font-medium shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)] transition active:scale-95 peer-checked:bg-accent peer-checked:text-white peer-checked:shadow-none peer-focus-visible:ring-2 peer-focus-visible:ring-accent/50">
                 {s.label}
               </span>
             </label>
@@ -69,7 +69,7 @@ export function ProfileForm({ styles, crags, initial }: Props) {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold">Height and wingspan</h2>
+        <h2 className="section-title">Height and wingspan</h2>
         <div className="flex items-center gap-3">
           <input
             type="number"
@@ -95,12 +95,12 @@ export function ProfileForm({ styles, crags, initial }: Props) {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold">Favorite crags</h2>
+        <h2 className="section-title">Favorite crags</h2>
         <CragPicker crags={crags} initial={initial.cragIds} />
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold">
+        <h2 className="section-title">
           Project grade range{" "}
          
         </h2>
@@ -132,20 +132,20 @@ export function ProfileForm({ styles, crags, initial }: Props) {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold">
+        <h2 className="section-title">
           Wishlist
         </h2>
         <ProblemPicker name="wishlist" label="your wishlist" initial={initial.wishlist} />
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold">
+        <h2 className="section-title">
           Notable sends
         </h2>
         <ProblemPicker name="send" label="your notable sends" initial={initial.sends} />
       </section>
 
-      <section className="space-y-3 rounded-xl border-2 border-amber-500 bg-amber-50 p-5">
+      <section className="space-y-3 rounded-2xl bg-amber-50 p-5 ring-1 ring-inset ring-amber-300">
         <h2 className="font-semibold text-amber-900">
           <span aria-hidden>🔒</span> Contact info <span className="text-red-600">*</span>
         </h2>
@@ -180,7 +180,7 @@ export function ProfileForm({ styles, crags, initial }: Props) {
       </section>
 
       {state?.error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="alert-error">
           {state.error}
         </p>
       )}
@@ -188,7 +188,7 @@ export function ProfileForm({ styles, crags, initial }: Props) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-zinc-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-40"
+        className="btn-primary btn-block"
       >
         {pending ? "Saving…" : "Save profile"}
       </button>

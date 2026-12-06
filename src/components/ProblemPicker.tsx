@@ -49,10 +49,10 @@ export function ProblemPicker({
         onChange={(e) => setQuery(e.target.value)}
         placeholder={`Search problems to add to ${label}…`}
         aria-label={`Search problems for ${label}`}
-        className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+        className="field"
       />
       {available.length > 0 && (
-        <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200">
+        <ul className="divide-y divide-zinc-100 overflow-hidden rounded-2xl bg-white">
           {available.map((p) => (
             <li key={p.id}>
               <button

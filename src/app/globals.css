@@ -1,26 +1,87 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f2f2f7;
+  --foreground: #111114;
+  --accent: #007aff;
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-accent: var(--accent);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.04)];
+  }
+  .empty {
+    @apply rounded-2xl bg-white/60 px-4 py-10 text-center text-sm text-zinc-500 ring-1 ring-inset ring-zinc-200;
+  }
+  .btn-primary {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition duration-150 ease-out select-none active:scale-95 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-40 bg-accent text-white;
+  }
+  .btn-secondary {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition duration-150 ease-out select-none active:scale-95 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-40 bg-zinc-200/70 text-zinc-800;
+  }
+  .btn-tint {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition duration-150 ease-out select-none active:scale-95 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-40 bg-accent/10 text-accent;
+  }
+  .btn-block {
+    @apply w-full py-3.5 text-base;
+  }
+  .alert-error {
+    @apply rounded-2xl px-4 py-3 text-sm bg-red-50 text-red-700;
+  }
+  .alert-warn {
+    @apply rounded-2xl px-4 py-3 text-sm bg-amber-50 text-amber-900;
+  }
+  .alert-ok {
+    @apply rounded-2xl px-4 py-3 text-sm bg-green-50 text-green-800;
+  }
+  .field {
+    @apply w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-base shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)] outline-none transition focus:shadow-[inset_0_0_0_2px_var(--accent)];
+  }
+  .section-title {
+    @apply px-1 text-[13px] font-semibold tracking-wide text-zinc-500 uppercase;
+  }
+  .large-title {
+    @apply text-[2rem] leading-tight font-bold tracking-tight;
+  }
+  .page-in {
+    animation: page-in 0.28s ease-out both;
+  }
+  .rise-in > * {
+    animation: page-in 0.35s ease-out both;
+  }
+  .rise-in > *:nth-child(2) { animation-delay: 40ms; }
+  .rise-in > *:nth-child(3) { animation-delay: 80ms; }
+  .rise-in > *:nth-child(4) { animation-delay: 120ms; }
+  .rise-in > *:nth-child(n + 5) { animation-delay: 160ms; }
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in, .rise-in > * { animation: none; }
+  html { scroll-behavior: auto; }
 }

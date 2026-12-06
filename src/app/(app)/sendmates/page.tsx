@@ -7,8 +7,6 @@ import { withdrawRequest } from "../actions";
 
 export const instant = false;
 
-const btn = "rounded-lg px-3 py-1.5 text-sm font-medium";
-
 type Row = SendmateRow;
 
 function Who({ r }: { r: Row }) {
@@ -37,16 +35,16 @@ export default async function SendmatesPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Sendmates</h1>
+      <h1 className="large-title">Sendmates</h1>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="alert-error">
           Couldn&apos;t load your sendmates. Please try again.
         </p>
       )}
 
       {incoming.length > 0 && (
-        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p className="alert-warn">
           You have {incoming.length} invite{incoming.length > 1 ? "s" : ""} waiting.{" "}
           <Link href="/notifications" className="font-medium underline">
             Review in Notifications
@@ -54,16 +52,16 @@ export default async function SendmatesPage() {
         </p>
       )}
 
-      <section className="space-y-3">
-        <h2 className="font-semibold">Your sendmates</h2>
+      <section className="space-y-2">
+        <h2 className="section-title">Your sendmates</h2>
         {matches.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-zinc-300 px-4 py-8 text-center text-sm text-zinc-600">
+          <p className="empty">
             No sendmates yet. Press Match on a recommendation to send a request.
           </p>
         ) : (
-          <ul className="space-y-3">
+          <ul className="rise-in space-y-3">
             {matches.map((r) => (
-              <li key={r.request_id} className="space-y-2 rounded-xl border border-zinc-200 p-4">
+              <li key={r.request_id} className="card space-y-2">
                 <Who r={r} />
                 <p className="text-sm text-zinc-700">
                   {r.instagram_handle || r.phone ? (
@@ -84,15 +82,15 @@ export default async function SendmatesPage() {
       </section>
 
       {outgoing.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="font-semibold">Requested</h2>
-          <ul className="space-y-3">
+        <section className="space-y-2">
+          <h2 className="section-title">Requested</h2>
+          <ul className="rise-in space-y-3">
             {outgoing.map((r) => (
-              <li key={r.request_id} className="flex items-center justify-between gap-4 rounded-xl border border-zinc-200 p-4">
+              <li key={r.request_id} className="card flex items-center justify-between gap-4">
                 <Who r={r} />
                 <form action={withdrawRequest}>
                   <input type="hidden" name="request_id" value={r.request_id} />
-                  <button className={`${btn} border border-zinc-300 hover:bg-zinc-100`}>
+                  <button className="btn-secondary">
                     Withdraw
                   </button>
                 </form>

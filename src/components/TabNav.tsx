@@ -3,39 +3,91 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+type IconProps = { filled: boolean };
+
+const stroke = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+
+function Sparkles({ filled }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden {...stroke} fill={filled ? "currentColor" : "none"}>
+      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+      <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
+    </svg>
+  );
+}
+function People({ filled }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden {...stroke}>
+      <circle cx="9" cy="8" r="3.5" fill={filled ? "currentColor" : "none"} />
+      <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" fill={filled ? "currentColor" : "none"} />
+      <path d="M16 4.7a3.5 3.5 0 010 6.6M18.5 14.4c1.8.8 3 2.6 3 5.1" />
+    </svg>
+  );
+}
+function Bell({ filled }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden {...stroke} fill={filled ? "currentColor" : "none"}>
+      <path d="M6 9a6 6 0 1112 0c0 5 2 6.5 2 6.5H4S6 14 6 9z" />
+      <path d="M10 19a2 2 0 004 0" />
+    </svg>
+  );
+}
+function Person({ filled }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden {...stroke} fill={filled ? "currentColor" : "none"}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+    </svg>
+  );
+}
+
 const TABS = [
-  { href: "/recommendations", label: "Recommendations" },
-  { href: "/sendmates", label: "Sendmates" },
-  { href: "/notifications", label: "Notifications" },
-  { href: "/profile", label: "My profile" },
+  { href: "/recommendations", label: "Recommendations", Icon: Sparkles },
+  { href: "/sendmates", label: "Sendmates", Icon: People },
+  { href: "/notifications", label: "Notifications", Icon: Bell },
+  { href: "/profile", label: "My profile", Icon: Person },
 ];
 
 export function TabNav({ invites = 0 }: { invites?: number }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Main" className="flex gap-1 border-b border-zinc-200">
-      {TABS.map((t) => {
-        const active = pathname === t.href;
-        return (
-          <Link
-            key={t.href}
-            href={t.href}
-            aria-current={active ? "page" : undefined}
-            className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-medium ${
-              active
-                ? "border-zinc-900 text-zinc-900"
-                : "border-transparent text-zinc-500 hover:text-zinc-800"
-            }`}
-          >
-            {t.label}
-            {t.href === "/notifications" && invites > 0 && (
-              <span className="ml-1.5 rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-semibold text-white">
-                {invites}
-              </span>
-            )}
-          </Link>
-        );
-      })}
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150"
+    >
+      <div className="mx-auto flex max-w-2xl justify-around px-2">
+        {TABS.map(({ href, label, Icon }) => {
+          const active = pathname === href;
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-label={label}
+              title={label}
+              aria-current={active ? "page" : undefined}
+              className={`relative flex flex-1 items-center justify-center py-3 transition duration-150 active:scale-90 ${
+                active ? "text-accent" : "text-zinc-400 hover:text-zinc-600"
+              }`}
+            >
+              <Icon filled={active} />
+              {href === "/notifications" && invites > 0 && (
+                <span
+                  aria-label={`${invites} pending`}
+                  className="absolute top-1.5 left-1/2 ml-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold text-white ring-2 ring-white"
+                >
+                  {invites}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

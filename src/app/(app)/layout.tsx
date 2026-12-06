@@ -24,12 +24,11 @@ async function Nav() {
 // client navigation (so the badge refreshes on reload or after a response).
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-2xl px-6 pt-8 pb-12">
-      <p className="mb-4 text-xl font-semibold tracking-tight">Sendmates</p>
+    <div className="mx-auto w-full max-w-2xl px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-32">
+      <main className="page-in">{children}</main>
       <Suspense fallback={<TabNav />}>
         <Nav />
       </Suspense>
-      <main className="pt-8">{children}</main>
     </div>
   );
 }

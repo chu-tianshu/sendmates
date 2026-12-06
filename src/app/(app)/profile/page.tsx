@@ -55,16 +55,16 @@ export default async function ProfilePage({
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">
+        <h1 className="large-title">
           {p ? "Your profile" : "Create your profile"}
         </h1>
-        <p className="text-zinc-600">
+        <p className="text-sm text-zinc-500">
           Your profile isn&apos;t discoverable until you review and publish it.
         </p>
       </header>
 
       {saved && (
-        <p role="status" className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">
+        <p role="status" className="alert-ok">
           Profile saved.
         </p>
       )}
@@ -72,7 +72,7 @@ export default async function ProfilePage({
       {p && (
         <form
           action={setPublished}
-          className="flex items-center justify-between gap-4 rounded-xl border border-zinc-200 p-4"
+          className="card flex items-center justify-between gap-4"
         >
           <p className="text-sm text-zinc-700">
             {p.published_at
@@ -81,9 +81,7 @@ export default async function ProfilePage({
           </p>
           <input type="hidden" name="publish" value={p.published_at ? "0" : "1"} />
           <button
-            className={`shrink-0 rounded-lg px-4 py-2 text-sm font-medium ${
-              p.published_at ? "border border-zinc-300 hover:bg-zinc-100" : "bg-zinc-900 text-white"
-            }`}
+            className={`shrink-0 ${p.published_at ? "btn-secondary" : "btn-primary"}`}
           >
             {p.published_at ? "Unpublish" : "Publish"}
           </button>
@@ -109,7 +107,7 @@ export default async function ProfilePage({
       />
 
       <form action="/auth/signout" method="post">
-        <button className="rounded-lg border border-zinc-300 px-4 py-2 text-sm hover:bg-zinc-100">
+        <button className="btn-secondary btn-block !text-red-600">
           Sign out
         </button>
       </form>
