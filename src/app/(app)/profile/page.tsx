@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ProfileForm } from "@/components/ProfileForm";
 import type { ProblemOption } from "./actions";
+import { setPublished } from "../actions";
 
 export const instant = false;
 
@@ -18,13 +19,13 @@ export default async function ProfilePage({
   } = await supabase.auth.getUser();
   if (!user) redirect("/");
 
-  const [{ saved }, styles, crags, profile, picked, pickedCrags, wished, sent] = await Promise.all([
+  const [{ saved }, styles, crags, profile, picked, pickedCrags, wished, sent, contact] = await Promise.all([
     searchParams,
     supabase.from("styles").select("id, label").order("id"),
     supabase.from("crags").select("id, region, name").order("region").order("name"),
     supabase
       .from("profiles")
-      .select("display_name, grade_min, grade_max, height_cm, wingspan_cm")
+      .select("display_name, published_at, grade_min, grade_max, height_cm, wingspan_cm")
       .eq("id", user.id)
       .maybeSingle(),
     supabase.from("profile_styles").select("style_id").eq("profile_id", user.id),
@@ -39,6 +40,11 @@ export default async function ProfilePage({
       .select(`problems(${problemCols})`)
       .eq("user_id", user.id)
       .order("id"),
+    supabase
+      .from("contacts")
+      .select("instagram_handle, phone")
+      .eq("user_id", user.id)
+      .maybeSingle(),
   ]);
 
   const problems = (rows: { problems: unknown }[] | null) =>
@@ -47,7 +53,7 @@ export default async function ProfilePage({
   const p = profile.data;
 
   return (
-    <main className="mx-auto max-w-2xl space-y-8 px-6 py-12">
+    <div className="space-y-8">
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight">
           {p ? "Your profile" : "Create your profile"}
@@ -63,6 +69,27 @@ export default async function ProfilePage({
         </p>
       )}
 
+      {p && (
+        <form
+          action={setPublished}
+          className="flex items-center justify-between gap-4 rounded-xl border border-zinc-200 p-4"
+        >
+          <p className="text-sm text-zinc-700">
+            {p.published_at
+              ? "Your profile is published: other signed-in climbers can find you."
+              : "Your profile is not published yet. Save it first, then publish to appear in other climbers' recommendations."}
+          </p>
+          <input type="hidden" name="publish" value={p.published_at ? "0" : "1"} />
+          <button
+            className={`shrink-0 rounded-lg px-4 py-2 text-sm font-medium ${
+              p.published_at ? "border border-zinc-300 hover:bg-zinc-100" : "bg-zinc-900 text-white"
+            }`}
+          >
+            {p.published_at ? "Unpublish" : "Publish"}
+          </button>
+        </form>
+      )}
+
       <ProfileForm
         styles={styles.data ?? []}
         crags={crags.data ?? []}
@@ -76,6 +103,8 @@ export default async function ProfilePage({
           cragIds: (pickedCrags.data ?? []).map((r) => r.crag_id),
           wishlist: problems(wished.data),
           sends: problems(sent.data),
+          instagram: contact.data?.instagram_handle ?? "",
+          phone: contact.data?.phone ?? "",
         }}
       />
 
@@ -84,6 +113,6 @@ export default async function ProfilePage({
           Sign out
         </button>
       </form>
-    </main>
+    </div>
   );
 }

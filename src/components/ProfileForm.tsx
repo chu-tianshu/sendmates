@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { saveProfile } from "@/app/profile/actions";
-import type { ProblemOption } from "@/app/profile/actions";
+import { saveProfile } from "@/app/(app)/profile/actions";
+import type { ProblemOption } from "@/app/(app)/profile/actions";
 import { GRADES } from "@/lib/grades";
 import { CragPicker } from "./CragPicker";
 import { ProblemPicker } from "./ProblemPicker";
@@ -20,6 +20,8 @@ type Props = {
     wingspanCm: number | null;
     wishlist: ProblemOption[];
     sends: ProblemOption[];
+    instagram: string;
+    phone: string;
   };
 };
 
@@ -141,6 +143,40 @@ export function ProfileForm({ styles, crags, initial }: Props) {
           Notable sends
         </h2>
         <ProblemPicker name="send" label="your notable sends" initial={initial.sends} />
+      </section>
+
+      <section className="space-y-3 rounded-xl border-2 border-amber-500 bg-amber-50 p-5">
+        <h2 className="font-semibold text-amber-900">
+          <span aria-hidden>🔒</span> Contact info <span className="text-red-600">*</span>
+        </h2>
+        <p className="text-sm font-medium text-amber-900">
+          Not visible to anyone unless you and another climber both agree to
+          connect. Until then it stays private.
+        </p>
+        <p className="text-sm text-amber-900">Add at least one:</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="space-y-1 text-sm">
+            <span className="font-medium">Instagram</span>
+            <input
+              name="instagram"
+              maxLength={31}
+              placeholder="@yourhandle"
+              defaultValue={initial.instagram}
+              className={`${input} bg-white`}
+            />
+          </label>
+          <label className="space-y-1 text-sm">
+            <span className="font-medium">Phone number</span>
+            <input
+              name="phone"
+              type="tel"
+              maxLength={20}
+              placeholder="+1 555 123 4567"
+              defaultValue={initial.phone}
+              className={`${input} bg-white`}
+            />
+          </label>
+        </div>
       </section>
 
       {state?.error && (

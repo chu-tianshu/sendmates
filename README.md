@@ -4,6 +4,10 @@
 
 **Status:** Planning. All product decisions are locked (section 9); a few small confirmations remain (section 11). This file is the source of truth for what we are building. Update it when a decision changes, before changing code.
 
+## Working agreement
+
+- **Always push after an edit.** After every change, commit it and push to `origin`; don't leave work only on the local machine.
+
 ---
 
 ## 1. What we're building

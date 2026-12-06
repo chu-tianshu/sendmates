@@ -79,6 +79,19 @@ export async function saveProfile(
   if (Number.isNaN(heightCm) || Number.isNaN(wingspanCm))
     return { error: "Enter height and wingspan in centimetres (whole numbers)." };
 
+  let instagram: string | null = String(formData.get("instagram") ?? "")
+    .trim()
+    .replace(/^@/, "");
+  let phone: string | null = String(formData.get("phone") ?? "").trim();
+  if (!instagram) instagram = null;
+  if (!phone) phone = null;
+  if (!instagram && !phone)
+    return { error: "Add an Instagram handle or a phone number so matches can reach you." };
+  if (instagram && !/^[A-Za-z0-9._]{1,30}$/.test(instagram))
+    return { error: "That Instagram handle doesn't look right." };
+  if (phone && !/^\+?[0-9 ()\-.]{7,20}$/.test(phone))
+    return { error: "That phone number doesn't look right." };
+
   const styleIds = ids(formData, "style");
   const cragIds = ids(formData, "crag");
   const sent = ids(formData, "send");
@@ -94,6 +107,13 @@ export async function saveProfile(
     wingspan_cm: wingspanCm,
   });
   if (profileError) return { error: "Couldn't save your profile. Please try again." };
+
+  const { error: contactError } = await supabase.from("contacts").upsert({
+    user_id: user.id,
+    instagram_handle: instagram,
+    phone,
+  });
+  if (contactError) return { error: "Couldn't save your contact info. Please try again." };
 
   // Replace the child rows. RLS limits every statement to the user's own rows.
   const failed = await Promise.all([

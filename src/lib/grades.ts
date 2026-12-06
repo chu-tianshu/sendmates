@@ -3,3 +3,6 @@ export const GRADES = [
   { value: -1, label: "VB" },
   ...Array.from({ length: 18 }, (_, i) => ({ value: i, label: `V${i}` })),
 ];
+
+export const gradeLabel = (value: number) =>
+  GRADES.find((g) => g.value === value)?.label ?? `V${value}`;

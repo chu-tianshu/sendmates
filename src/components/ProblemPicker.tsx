@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { searchProblems, type ProblemOption } from "@/app/profile/actions";
+import { searchProblems, type ProblemOption } from "@/app/(app)/profile/actions";
 
 // Search-and-pick list of Mountain Project problems. Selected ids are posted
 // as hidden inputs under `name`.
