@@ -1,6 +1,6 @@
 -- Nearby projects: two climbers with different wishlist problems in the same
 -- sub-area (the last level of problems.area_name, often a single boulder).
--- A minor signal: enough to recommend someone, worth few points, listed last.
+-- A minor signal: enough to recommend someone, worth few points.
 --
 --   points   4 per shared sub-area with 10 or fewer problems, 2 per larger one,
 --            8 at most (less than styles, grades or two shared sends)

@@ -26,7 +26,7 @@ const chips = (items: string[]) =>
 
 const problems = (items: Problem[]) =>
   items.length ? (
-    <ul className="divide-y divide-zinc-100">
+    <ul className="divide-y divide-zinc-200">
       {items.map((p) => (
         <li key={p.id} className="flex justify-between gap-3 py-1.5 text-sm">
           <span>

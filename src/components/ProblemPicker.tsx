@@ -52,7 +52,7 @@ export function ProblemPicker({
         className="field"
       />
       {available.length > 0 && (
-        <ul className="divide-y divide-zinc-100 overflow-hidden rounded-2xl bg-white">
+        <ul className="divide-y divide-zinc-200 overflow-hidden rounded-2xl bg-white">
           {available.map((p) => (
             <li key={p.id}>
               <button

@@ -54,7 +54,7 @@ Data is imported into our own Postgres tables (a read-only `problems` catalog), 
 Two climbers are similar when their wishlists (and notable sends) overlap on five axes. Each produces a 0-1 sub-score; the final score is a weighted sum.
 
 1. **Shared problems.** Same MP problem on both wishlists. Strongest signal.
-2. **Same sub-area.** Their wishlists have different problems in the same sub-area (the lowest level of the area hierarchy, often a single boulder). A **minor** signal: it is enough to recommend someone, but scores low and is the last reason shown. We don't use coordinates or distances.
+2. **Same sub-area.** Their wishlists have different problems in the same sub-area (the lowest level of the area hierarchy, often a single boulder). A **minor** signal: it is enough to recommend someone, but scores low. As a reason it is listed right after shared problems. We don't use coordinates or distances.
 3. **Grade range.** Overlap of each climber's wishlist grade distribution (interval overlap or histogram intersection on the V-scale float).
 4. **Style.** Overlap of the user's style preferences, chosen from a **predefined list** (slab, overhang, roof, crack, compression, dyno, highball, technical, powerful, etc.). Style is set **at the user level only**. No per-boulder style tags and no inference from MP descriptions.
 5. **Notable sends.** Computed only when both climbers have logged sends. Overlap of problems both have sent, similarity of sent-grade distribution (actual level vs. stated range), and overlap of areas climbed. Also surfaces "problems you've sent that they want" and vice versa, a natural reason to climb together (beta swap, spotting).

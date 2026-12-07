@@ -26,7 +26,7 @@ export function ExpandableCard({
       }}
     >
       {children}
-      {open && <div className="page-in border-t border-zinc-100 pt-3">{details}</div>}
+      {open && <div className="page-in border-t border-zinc-200 pt-3">{details}</div>}
       {/* Just a chevron to look at; a button so keyboards can reach it. */}
       <button
         type="button"
