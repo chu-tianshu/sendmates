@@ -28,6 +28,7 @@ type Rec = {
   style_similarity: number;
   grade_overlap: number;
   requested: boolean;
+  shared_areas?: string[];
 };
 
 const errors: Record<string, string> = {

@@ -54,21 +54,26 @@ Data is imported into our own Postgres tables (a read-only `problems` catalog), 
 Two climbers are similar when their wishlists (and notable sends) overlap on five axes. Each produces a 0-1 sub-score; the final score is a weighted sum.
 
 1. **Shared problems.** Same MP problem on both wishlists. Strongest signal.
-2. **Spatial proximity.** Their wishlist problems are physically near each other (same boulder, same sector, same area), even if not identical. Computed with PostGIS distance between problem sets, e.g. for each of A's problems, distance to B's nearest problem, with a decay curve (same boulder ~1.0, within 100 m ~0.9, within 1 km ~0.6, within 25 km ~0.2, beyond ~0).
+2. **Same sub-area.** Their wishlists have different problems in the same sub-area (the lowest level of the area hierarchy, often a single boulder). A **minor** signal: it is enough to recommend someone, but scores low and is the last reason shown. We don't use coordinates or distances.
 3. **Grade range.** Overlap of each climber's wishlist grade distribution (interval overlap or histogram intersection on the V-scale float).
 4. **Style.** Overlap of the user's style preferences, chosen from a **predefined list** (slab, overhang, roof, crack, compression, dyno, highball, technical, powerful, etc.). Style is set **at the user level only**. No per-boulder style tags and no inference from MP descriptions.
 5. **Notable sends.** Computed only when both climbers have logged sends. Overlap of problems both have sent, similarity of sent-grade distribution (actual level vs. stated range), and overlap of areas climbed. Also surfaces "problems you've sent that they want" and vice versa, a natural reason to climb together (beta swap, spotting).
 
 ```
-score = w1*shared + w2*proximity + w3*grade + w4*style + w5*history
-starting weights: 0.32 / 0.24 / 0.18 / 0.10 / 0.16
+score (points, higher = better)
+  shared problems   50, +10 per extra one (max 80)
+  notable sends     6 per shared send (max 30)
+  style             up to 10
+  grade range       up to 10
+  same sub-area     4 per sub-area with 10 or fewer problems, 2 per larger one (max 8)
+without a shared problem the score is capped at 49
 ```
 
-If either user has no logged sends, w5 is redistributed proportionally across the other weights (no penalty for not logging). Weights live in config, not hardcoded, so we can tune them.
+The points live in the `compute_recommendations` SQL function.
 
 Every recommendation shows **why** it matched ("4 shared problems at Red Rock, both V4-V7, both like roofs"), because explainability builds trust and helps the user decide whether to send a match request.
 
-**Minimum match:** wishlist overlap is sufficient grounds for a recommendation, and overlap includes both **shared problems** and **nearby problems** (e.g. same boulder or sector) with no exact shared problem. Shared problems score highest, so they rank above proximity-only matches. A minimum score threshold still applies so we never show noise.
+**Minimum match:** wishlist overlap is sufficient grounds for a recommendation, and overlap includes both **shared problems** and **different problems in the same sub-area**. Shared problems score highest, so they always rank above sub-area-only matches.
 
 ---
 
@@ -185,7 +190,7 @@ All profiles are discoverable. There is **no private mode**. That is a deliberat
 | Q3 | Visibility | Signed-in users only. |
 | Q4 | Launch regions | Red Rock (NV), Moe's Valley (UT), Leavenworth (WA). |
 | Q5 | Contact | User provides Instagram handle and/or phone number; shared **only with mutually accepted matches**. No chat. |
-| Q6 | Minimum match | Wishlist overlap is sufficient: shared problems or nearby problems (proximity-only matches shown, ranked lower). |
+| Q6 | Minimum match | Wishlist overlap is sufficient: shared problems, or problems in the same sub-area (shown, but ranked lower). |
 | Q7 | Age | 18+ gate on the consent screen (self-attested). |
 | Q8 | Name / domain | "Sendmates" on the default `*.vercel.app` domain. |
 | Q9 | Monetization | None. Free. Stay within Supabase and Vercel free tiers. |
@@ -197,7 +202,7 @@ All profiles are discoverable. There is **no private mode**. That is a deliberat
 
 ## 10. Launch regions
 
-Catalog import and testing are limited to: **Red Rock Canyon (NV)**, **Moe's Valley (St. George, UT)**, **Leavenworth (WA)**. Users can only wishlist problems in these regions at launch. Proximity decay is tuned per region (Red Rock and Leavenworth are spread out; Moe's is compact).
+Catalog import and testing are limited to: **Red Rock Canyon (NV)**, **Moe's Valley (St. George, UT)**, **Leavenworth (WA)**. Users can only wishlist problems in these regions at launch.
 
 ## 11. Still open
 
