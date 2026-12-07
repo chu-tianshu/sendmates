@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { gradeLabel } from "@/lib/grades";
 import { ClimberDetails } from "@/components/ClimberDetails";
 import { ExpandableCard } from "@/components/ExpandableCard";
+import { WhyList } from "@/components/WhyList";
 import { climberDetails } from "@/lib/climbers";
 import { reasons, type Problem } from "@/lib/reasons";
 import { requestMatch } from "../actions";
@@ -131,10 +132,7 @@ export default async function RecommendationsPage({
               )}
             </div>
 
-            <p className="rounded-xl bg-zinc-50 px-3 py-2.5 text-sm leading-relaxed text-zinc-700">
-              <span className="font-medium text-accent">Why: </span>
-              {reasons(r)}
-            </p>
+            <WhyList lines={reasons(r)} />
           </ExpandableCard>
         ))}
       </ul>

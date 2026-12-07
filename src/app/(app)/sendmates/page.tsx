@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PersonLine } from "@/components/PersonLine";
 import { ClimberDetails } from "@/components/ClimberDetails";
 import { ExpandableCard } from "@/components/ExpandableCard";
+import { WhyList } from "@/components/WhyList";
 import { climberDetails } from "@/lib/climbers";
 import { reasons, type Shared } from "@/lib/reasons";
 import type { SendmateRow } from "@/lib/sendmates";
@@ -83,12 +84,7 @@ export default async function SendmatesPage() {
                 }
               >
                 <Who r={r} />
-                {why.get(r.profile_id) && (
-                  <p className="rounded-xl bg-zinc-50 px-3 py-2.5 text-sm leading-relaxed text-zinc-700">
-                    <span className="font-medium text-accent">Why: </span>
-                    {why.get(r.profile_id)}
-                  </p>
-                )}
+                <WhyList lines={why.get(r.profile_id) ?? []} />
                 {r.instagram_handle || r.phone ? (
                   <div className="flex flex-wrap gap-2">
                     {r.instagram_handle && (

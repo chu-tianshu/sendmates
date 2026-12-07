@@ -8,24 +8,26 @@ export type Shared = {
   grade_overlap: number;
 };
 
-const names = (ps: Problem[]) =>
-  ps.map((p) => `${p.name} (${p.grade})`).join(", ");
-
 const joinNames = (xs: string[]) =>
   xs.length < 3
     ? xs.join(" and ")
     : `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}`;
 
-// "Also wants to climb A (V5); also sent B (V3); loves Calico Basin; also loves Slab and Crimps."
+const problems = (ps: Problem[]) => joinNames(ps.map((p) => `${p.name} (${p.grade})`));
+
+// One sentence per thing in common, strongest first.
 export function reasons(r: Shared) {
-  const parts: string[] = [];
-  if (r.shared_wishlist.length) parts.push(`also wants to climb ${names(r.shared_wishlist)}`);
-  if (r.shared_sends.length) parts.push(`also sent ${names(r.shared_sends)}`);
+  const lines: string[] = [];
+  if (r.shared_wishlist.length)
+    lines.push(`You both want to climb ${problems(r.shared_wishlist)}`);
+  if (r.shared_sends.length)
+    lines.push(`You've both sent ${problems(r.shared_sends)}`);
   if (r.shared_crags.length)
-    parts.push(`also loves ${joinNames(r.shared_crags)} ${r.shared_crags.length > 1 ? "crags" : "crag"}`);
-  if (r.shared_styles.length) parts.push(`also loves ${joinNames(r.shared_styles)} ${r.shared_styles.length > 1 ? "styles" : "style"}`);
-  if (r.grade_overlap > 0) parts.push(`climbs a similar grade range (${Math.round(r.grade_overlap * 100)}% overlap)`);
-  if (!parts.length) return null;
-  const s = parts.join("; ");
-  return s.charAt(0).toUpperCase() + s.slice(1) + ".";
+    lines.push(`You both love climbing at ${joinNames(r.shared_crags)}`);
+  if (r.shared_styles.length)
+    lines.push(`You're both into ${joinNames(r.shared_styles.map((s) => s.toLowerCase()))}`);
+  // grade_overlap is 0..1; only call it "similar" when the ranges mostly agree.
+  if (r.grade_overlap >= 0.5) lines.push("You climb at a similar level");
+  else if (r.grade_overlap > 0) lines.push("Some of your grades overlap");
+  return lines;
 }
