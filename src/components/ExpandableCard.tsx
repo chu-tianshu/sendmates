@@ -17,7 +17,7 @@ export function ExpandableCard({
 
   return (
     <li
-      className="card cursor-pointer space-y-3"
+      className="card cursor-pointer space-y-3 !pb-2 ring-accent/30 transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:ring-1 [&:active:not(:has(a:active,button:active))]:scale-[0.98]"
       onClick={(e) => {
         if ((e.target as Element).closest("a, button, form")) return;
         // don't collapse when the user is selecting text
@@ -27,17 +27,18 @@ export function ExpandableCard({
     >
       {children}
       {open && <div className="page-in border-t border-zinc-100 pt-3">{details}</div>}
+      {/* Just a chevron to look at; a button so keyboards can reach it. */}
       <button
         type="button"
+        aria-label={open ? "Hide profile" : "Show profile"}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="flex w-full cursor-pointer items-center justify-center gap-1 text-xs font-semibold text-accent"
+        className="flex w-full cursor-pointer justify-center text-zinc-300"
       >
-        {open ? "Hide profile" : "View profile"}
         <svg
           viewBox="0 0 24 24"
           aria-hidden
-          className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`}
           fill="none"
           stroke="currentColor"
           strokeWidth={2.2}

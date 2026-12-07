@@ -65,13 +65,7 @@ export default async function RecommendationsPage({
 
   return (
     <div className="space-y-5">
-      <header className="space-y-1">
-        <h1 className="large-title">Recommended</h1>
-        <p className="text-sm text-zinc-500">
-          Ranked by shared wishlist problems first, then shared sends, then
-          similar styles and grade range.
-        </p>
-      </header>
+      <h1 className="large-title">Recommended</h1>
 
       {!profile.data.published_at && (
         <p className="alert-warn">
