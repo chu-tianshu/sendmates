@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SaveToast } from "@/components/SaveToast";
 import { TabNav } from "@/components/TabNav";
 import { createClient } from "@/lib/supabase/server";
 
@@ -26,6 +27,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-2xl px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-32">
       <main className="page-in">{children}</main>
+      <SaveToast />
       <Suspense fallback={<TabNav />}>
         <Nav />
       </Suspense>

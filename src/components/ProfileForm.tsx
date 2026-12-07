@@ -1,13 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
-import { saveProfile } from "@/app/(app)/profile/actions";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { ProblemOption } from "@/app/(app)/profile/actions";
 import { GRADES } from "@/lib/grades";
 import { CragPicker } from "./CragPicker";
 import { ProblemPicker } from "./ProblemPicker";
+import { announceSave } from "./SaveToast";
 
 type Props = {
+  needsPublish: boolean;
   styles: { id: number; label: string }[];
   crags: { id: number; region: string; name: string }[];
   initial: {
@@ -27,11 +29,73 @@ type Props = {
 
 const input = "field";
 
-export function ProfileForm({ styles, crags, initial }: Props) {
-  const [state, action, pending] = useActionState(saveProfile, null);
+const snapshot = (form: HTMLFormElement) =>
+  JSON.stringify([...new FormData(form)]);
+
+// No save button: edits are saved when the page is left (navigating away,
+// closing the tab or switching apps).
+function useSaveOnLeave(needsPublish: boolean) {
+  const router = useRouter();
+  const ref = useRef<HTMLFormElement>(null);
+  const saved = useRef<string | null>(null);
+  const queue = useRef(Promise.resolve());
+  const [error, setError] = useState<string | null>(null);
+
+  const flush = useCallback(
+    (form: HTMLFormElement) => {
+      const next = snapshot(form);
+      const previous = saved.current;
+      if (next === previous) return;
+      saved.current = next;
+      const body = new FormData(form);
+
+      const send = async () => {
+        let message: string | null = "Couldn't save your profile.";
+        try {
+          const res = await fetch("/profile/save", { method: "POST", body, keepalive: true });
+          message = (await res.json()).error;
+        } catch {}
+        // Still dirty after a failure, so the next leave retries.
+        if (message && saved.current === next) saved.current = previous;
+        setError(message);
+        announceSave(message);
+        if (!message) router.refresh();
+      };
+      // One save at a time: each one replaces the child rows.
+      queue.current = queue.current.then(send);
+    },
+    [router],
+  );
+
+  // Layout effect cleanup runs both on unmount and when the router hides the page.
+  useLayoutEffect(() => {
+    const form = ref.current!;
+    saved.current ??= needsPublish ? "" : snapshot(form);
+    return () => flush(form);
+  }, [flush, needsPublish]);
+
+  useEffect(() => {
+    const leave = () => {
+      // Ignore while the page is already hidden by in-app navigation.
+      if (ref.current?.offsetParent) flush(ref.current);
+    };
+    const onVisibility = () => document.visibilityState === "hidden" && leave();
+    window.addEventListener("pagehide", leave);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [flush]);
+
+  return { ref, error };
+}
+
+export function ProfileForm({ styles, crags, initial, needsPublish }: Props) {
+  const { ref, error } = useSaveOnLeave(needsPublish);
 
   return (
-    <form action={action} className="space-y-6">
+    <form ref={ref} onSubmit={(e) => e.preventDefault()} className="space-y-6">
       <section className="space-y-2">
         <label htmlFor="display_name" className="section-title block">
           Display name <span className="text-red-600">*</span>
@@ -179,19 +243,11 @@ export function ProfileForm({ styles, crags, initial }: Props) {
         </div>
       </section>
 
-      {state?.error && (
+      {error && (
         <p role="alert" className="alert-error">
-          {state.error}
+          {error}
         </p>
       )}
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="btn-primary btn-block"
-      >
-        {pending ? "Saving…" : "Save profile"}
-      </button>
     </form>
   );
 }

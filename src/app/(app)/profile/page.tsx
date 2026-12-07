@@ -53,11 +53,12 @@ export default async function ProfilePage() {
           {p ? "Your profile" : "Create your profile"}
         </h1>
         <p className="text-sm text-zinc-500">
-          Saving makes your profile visible to other signed-in climbers.
+          Changes save when you leave this page, and make your profile visible to other signed-in climbers.
         </p>
       </header>
 
       <ProfileForm
+        needsPublish={!!p && !p.published_at}
         styles={styles.data ?? []}
         crags={crags.data ?? []}
         initial={{

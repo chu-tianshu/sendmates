@@ -95,7 +95,7 @@ export default async function RecommendationsPage({
         <p className="alert-warn">
           Your profile isn&apos;t published, so nobody can see you yet.{" "}
           <Link href="/profile" className="font-medium underline">
-            Review and publish it
+            Open it to publish
           </Link>
           .
         </p>
