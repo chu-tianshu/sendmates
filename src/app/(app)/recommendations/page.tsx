@@ -2,6 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { gradeLabel } from "@/lib/grades";
+import { ClimberDetails } from "@/components/ClimberDetails";
+import { ExpandableCard } from "@/components/ExpandableCard";
+import { climberDetails } from "@/lib/climbers";
 import { reasons, type Problem } from "@/lib/reasons";
 import { requestMatch } from "../actions";
 
@@ -58,6 +61,7 @@ export default async function RecommendationsPage({
   if (!profile.data) redirect("/profile");
 
   const list = (recs.data ?? []) as Rec[];
+  const details = await climberDetails(supabase, list.map((r) => r.profile_id));
 
   return (
     <div className="space-y-5">
@@ -99,7 +103,12 @@ export default async function RecommendationsPage({
 
       <ul className="rise-in space-y-3">
         {list.map((r) => (
-          <li key={r.profile_id} className="card space-y-3">
+          <ExpandableCard
+            key={r.profile_id}
+            details={
+              details.has(r.profile_id) && <ClimberDetails c={details.get(r.profile_id)!} />
+            }
+          >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold tracking-tight">{r.display_name}</h2>
@@ -132,7 +141,7 @@ export default async function RecommendationsPage({
               <span className="font-medium text-accent">Why: </span>
               {reasons(r)}
             </p>
-          </li>
+          </ExpandableCard>
         ))}
       </ul>
     </div>

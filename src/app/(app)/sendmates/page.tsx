@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { PersonLine } from "@/components/PersonLine";
+import { ClimberDetails } from "@/components/ClimberDetails";
+import { ExpandableCard } from "@/components/ExpandableCard";
+import { climberDetails } from "@/lib/climbers";
 import { reasons, type Shared } from "@/lib/reasons";
 import type { SendmateRow } from "@/lib/sendmates";
 import { withdrawRequest } from "../actions";
@@ -43,6 +46,7 @@ export default async function SendmatesPage() {
   const matches = rows.filter((r) => r.kind === "match");
   const incoming = rows.filter((r) => r.kind === "incoming");
   const outgoing = rows.filter((r) => r.kind === "outgoing");
+  const details = await climberDetails(supabase, rows.map((r) => r.profile_id));
 
   return (
     <div className="space-y-8">
@@ -72,7 +76,12 @@ export default async function SendmatesPage() {
         ) : (
           <ul className="rise-in space-y-3">
             {matches.map((r) => (
-              <li key={r.request_id} className="card space-y-2">
+              <ExpandableCard
+                key={r.request_id}
+                details={
+                  details.has(r.profile_id) && <ClimberDetails c={details.get(r.profile_id)!} />
+                }
+              >
                 <Who r={r} />
                 {why.get(r.profile_id) && (
                   <p className="rounded-xl bg-zinc-50 px-3 py-2.5 text-sm leading-relaxed text-zinc-700">
@@ -101,7 +110,7 @@ export default async function SendmatesPage() {
                 ) : (
                   <p className="text-sm text-zinc-500">No contact info shared yet.</p>
                 )}
-              </li>
+              </ExpandableCard>
             ))}
           </ul>
         )}
@@ -112,15 +121,22 @@ export default async function SendmatesPage() {
           <h2 className="section-title">Requested</h2>
           <ul className="rise-in space-y-3">
             {outgoing.map((r) => (
-              <li key={r.request_id} className="card flex items-center justify-between gap-4">
-                <Who r={r} />
-                <form action={withdrawRequest}>
-                  <input type="hidden" name="request_id" value={r.request_id} />
-                  <button className="btn-secondary">
-                    Withdraw
-                  </button>
-                </form>
-              </li>
+              <ExpandableCard
+                key={r.request_id}
+                details={
+                  details.has(r.profile_id) && <ClimberDetails c={details.get(r.profile_id)!} />
+                }
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <Who r={r} />
+                  <form action={withdrawRequest}>
+                    <input type="hidden" name="request_id" value={r.request_id} />
+                    <button className="btn-secondary">
+                      Withdraw
+                    </button>
+                  </form>
+                </div>
+              </ExpandableCard>
             ))}
           </ul>
         </section>
