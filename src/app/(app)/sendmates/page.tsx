@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { PersonLine } from "@/components/PersonLine";
+import { reasons, type Shared } from "@/lib/reasons";
 import type { SendmateRow } from "@/lib/sendmates";
 import { withdrawRequest } from "../actions";
 
@@ -27,7 +28,17 @@ export default async function SendmatesPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/");
 
-  const { data, error } = await supabase.rpc("sendmates");
+  // If the reasons fail to load, the list still shows, just without them.
+  const [{ data, error }, shared] = await Promise.all([
+    supabase.rpc("sendmates"),
+    supabase.rpc("sendmate_reasons"),
+  ]);
+  const why = new Map(
+    ((shared.data ?? []) as (Shared & { profile_id: string })[]).map((s) => [
+      s.profile_id,
+      reasons(s),
+    ]),
+  );
   const rows = (data ?? []) as Row[];
   const matches = rows.filter((r) => r.kind === "match");
   const incoming = rows.filter((r) => r.kind === "incoming");
@@ -63,6 +74,12 @@ export default async function SendmatesPage() {
             {matches.map((r) => (
               <li key={r.request_id} className="card space-y-2">
                 <Who r={r} />
+                {why.get(r.profile_id) && (
+                  <p className="rounded-xl bg-zinc-50 px-3 py-2.5 text-sm leading-relaxed text-zinc-700">
+                    <span className="font-medium text-accent">Why: </span>
+                    {why.get(r.profile_id)}
+                  </p>
+                )}
                 {r.instagram_handle || r.phone ? (
                   <div className="flex flex-wrap gap-2">
                     {r.instagram_handle && (
