@@ -15,19 +15,18 @@ const joinNames = (xs: string[]) =>
 
 const problems = (ps: Problem[]) => joinNames(ps.map((p) => `${p.name} (${p.grade})`));
 
-// One sentence per thing in common, strongest first.
+// One sentence per thing in common.
 export function reasons(r: Shared) {
   const lines: string[] = [];
   if (r.shared_wishlist.length)
     lines.push(`You both want to climb ${problems(r.shared_wishlist)}`);
-  if (r.shared_sends.length)
-    lines.push(`You've both sent ${problems(r.shared_sends)}`);
   if (r.shared_crags.length)
     lines.push(`You both love climbing at ${joinNames(r.shared_crags)}`);
   if (r.shared_styles.length)
     lines.push(`You're both into ${joinNames(r.shared_styles.map((s) => s.toLowerCase()))}`);
-  // grade_overlap is 0..1; only call it "similar" when the ranges mostly agree.
+  // grade_overlap is 0..1; only mention it when the ranges mostly agree.
   if (r.grade_overlap >= 0.5) lines.push("You climb at a similar level");
-  else if (r.grade_overlap > 0) lines.push("Some of your grades overlap");
+  if (r.shared_sends.length)
+    lines.push(`You've both sent ${problems(r.shared_sends)}`);
   return lines;
 }
