@@ -59,9 +59,9 @@ export function TabNav({ invites = 0 }: { invites?: number }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150"
+      className="sticky top-0 z-40 border-b border-black/5 bg-background/85 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur-xl"
     >
-      <div className="mx-auto flex max-w-2xl justify-around px-2">
+      <div className="mx-auto flex max-w-2xl gap-1 rounded-2xl bg-zinc-200/80 p-1">
         {TABS.map(({ href, label, Icon }) => {
           const active = pathname === href;
           return (
@@ -71,15 +71,17 @@ export function TabNav({ invites = 0 }: { invites?: number }) {
               aria-label={label}
               title={label}
               aria-current={active ? "page" : undefined}
-              className={`relative flex flex-1 items-center justify-center py-3 transition duration-150 active:scale-90 ${
-                active ? "text-accent" : "text-zinc-400 hover:text-zinc-600"
+              className={`relative flex flex-1 items-center justify-center rounded-xl py-2 transition duration-200 active:scale-95 ${
+                active
+                  ? "bg-accent text-white shadow-md shadow-accent/30"
+                  : "text-zinc-500 hover:bg-white/60 hover:text-zinc-800"
               }`}
             >
               <Icon filled={active} />
               {href === "/notifications" && invites > 0 && (
                 <span
                   aria-label={`${invites} pending`}
-                  className="absolute top-1.5 left-1/2 ml-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold text-white ring-2 ring-white"
+                  className="absolute top-0.5 left-1/2 ml-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold text-white ring-2 ring-white"
                 >
                   {invites}
                 </span>
